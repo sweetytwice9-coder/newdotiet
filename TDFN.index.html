@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TO DIET — نظام إدارة الاشتراكات V6</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0b1214;
+      --panel:#0f191c;
+      --card:#0f1f22;
+      --border:#1c2c31;
+      --text:#eaf2f4;
+      --muted:#92a4aa;
+      --accent:#1da43a;
+      --accent2:#ff7a00;
+      --danger:#ef4444;
+      --shadow: 0 12px 30px rgba(0,0,0,.28);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, Arial, sans-serif;background:var(--bg);color:var(--text)}
+    a{color:inherit}
+    .app{display:flex;min-height:100vh}
+
+    /* Sidebar */
+    .sidebar{
+      width:300px; background:linear-gradient(180deg,#0f1d20,#0c1517);
+      border-left:1px solid var(--border);
+      padding:16px; order:2;
+      position:sticky; top:0; height:100vh;
+    }
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{
+      width:40px;height:40px;border-radius:12px;
+      background:linear-gradient(135deg,rgba(255,122,0,.25),rgba(29,164,58,.25));
+      border:1px solid rgba(255,255,255,.08);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:900;
+    }
+    .brand .name{font-weight:900;font-size:18px}
+    .brand .to{color:var(--accent2)}
+    .brand .diet{color:var(--accent)}
+    .sub{margin-top:6px;color:var(--muted);font-size:12px}
+
+    .nav{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+    .nav button{
+      padding:12px;border-radius:12px;border:1px solid transparent;
+      background:transparent;color:var(--text);text-align:right;cursor:pointer;font-weight:700;
+    }
+    .nav button.active{background:rgba(29,164,58,.12);border-color:rgba(29,164,58,.28)}
+    .nav small{color:var(--muted);font-weight:600;margin:10px 0 0}
+
+    .user-box{
+      margin-top:14px;padding:12px;border-radius:12px;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .user-box .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .badge{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);color:var(--muted)}
+    .btn{border:0;cursor:pointer;font-weight:800;border-radius:12px;padding:10px 12px}
+    .btn.primary{background:var(--accent);color:white}
+    .btn.alt{background:rgba(255,122,0,.18);color:#ffd7bd;border:1px solid rgba(255,122,0,.35)}
+    .btn.ghost{background:rgba(255,255,255,.04);color:var(--text);border:1px solid rgba(255,255,255,.10)}
+    .btn.danger{background:rgba(239,68,68,.16);color:#ffd1d1;border:1px solid rgba(239,68,68,.35)}
+    .btn:active{transform:translateY(1px)}
+
+    /* Main */
+    .container{flex:1;order:1;padding:16px;max-width:1150px;margin:0 auto;width:100%}
+    .header{
+      display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.03);
+      padding:12px;border-radius:16px;
+      box-shadow:var(--shadow);
+    }
+    .header h1{margin:0;font-size:18px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .input, select{
+      width:100%; padding:10px 12px;border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(0,0,0,.25); color:var(--text); outline:none;
+    }
+    .input::placeholder{color:rgba(234,242,244,.45)}
+    .search{min-width:260px;max-width:520px}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+    .card{
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;padding:12px;
+      box-shadow:var(--shadow);
+    }
+    .kpi-title{color:var(--muted);font-size:12px;font-weight:700}
+    .kpi-val{font-size:22px;font-weight:900;margin-top:6px}
+    .small{color:var(--muted);font-size:12px}
+    .divider{height:1px;background:rgba(255,255,255,.08);margin:10px 0}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .table{width:100%;border-collapse:collapse;margin-top:10px}
+    .table th,.table td{padding:10px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right;font-size:13px}
+    .table th{color:var(--muted);font-weight:800}
+    .pill{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800;
+      border:1px solid rgba(255,255,255,.10); background:rgba(255,255,255,.03);
+    }
+    .pill.ok{border-color:rgba(29,164,58,.35);background:rgba(29,164,58,.12);color:#c9f7d2}
+    .pill.bad{border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.12);color:#ffd1d1}
+
+    /* Modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:14px;z-index:999}
+    .panel{
+      width:min(980px,100%); max-height:86vh; overflow:auto;
+      background:linear-gradient(180deg,#0f1d20,#0b1315);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:18px; padding:14px; box-shadow:var(--shadow);
+    }
+    .panel h3,.panel h4{margin:0}
+    .panel .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+    .meal-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:10px}
+    .mini-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:10px}
+    .box{
+      height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.03);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:900;font-size:12px;cursor:pointer; user-select:none;
+    }
+    .box.done{background:rgba(29,164,58,.22);border-color:rgba(29,164,58,.55);color:#d9ffe1}
+    .hint{color:var(--muted);font-size:12px;margin-top:6px}
+
+    /* Mobile sidebar */
+    .topbar-mobile{
+      display:none;
+      position:sticky; top:0; z-index:50;
+      padding:10px 12px;
+      background:rgba(11,18,20,.92);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .hamb{width:44px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.04);color:var(--text);font-weight:900;cursor:pointer}
+    .drawer{position:fixed;inset:0;display:none;z-index:998}
+    .drawer .backdrop{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+    .drawer .sheet{
+      position:absolute; top:0; right:0; height:100%; width:min(320px,86%);
+      background:linear-gradient(180deg,#0f1d20,#0b1315);
+      border-left:1px solid rgba(255,255,255,.10);
+      padding:14px;
+    }
+
+    @media(max-width:980px){
+      .sidebar{display:none}
+      .topbar-mobile{display:flex;align-items:center;justify-content:space-between;gap:10px}
+      .kpis{grid-template-columns:1fr 1fr}
+      .grid2{grid-template-columns:1fr}
+      .meal-grid,.mini-grid{grid-template-columns:repeat(8,1fr)}
+      .search{min-width:100%;max-width:100%}
+    }
+  </style>
+</head>
+
+<body>
+  <!-- شريط علوي للجوال -->
+  <div class="topbar-mobile">
+    <button class="hamb" id="openDrawer">☰</button>
+    <div style="font-weight:900">
+      <span style="color:var(--accent2)">TO</span> <span style="color:var(--accent)">DIET</span>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="btnAddTop">➕ إضافة</button>
+      <button class="btn ghost" id="btnCalcTop">🧮</button>
+    </div>
+  </div>
+
+  <!-- درج جانبي للجوال -->
+  <div class="drawer" id="drawer">
+    <div class="backdrop" id="closeDrawer"></div>
+    <div class="sheet">
+      <div class="brand">
+        <div class="logo">TD</div>
+        <div>
+          <div class="name"><span class="to">TO</span> <span class="diet">DIET</span></div>
+          <div class="sub">لوحة التحكم V6 (Mobile)</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <nav class="nav">
+        <button class="nav-btn active" data-page="dashboard">🏠 الصفحة الرئيسية</button>
+        <button class="nav-btn" data-page="subsList">📋 قائمة المشتركين</button>
+        <button class="nav-btn" data-page="addForm">➕ إضافة مشترك</button>
+      </nav>
+      <div class="divider"></div>
+      <div class="row">
+        <button class="btn ghost" id="btnDailyPaymentsTop">⬇️ تقرير الدفع اليومي</button>
+        <button class="btn ghost" id="btnDailyOpsTop">⬇️ سجل العمليات اليومي</button>
+      </div>
+      <div class="hint">ملاحظة: البيانات محفوظة على جهاز كل مستخدم (بدون سيرفر).</div>
+    </div>
+  </div>
+
+  <div class="app">
+    <main class="container">
+      <div class="header">
+        <div>
+          <h1 id="pageTitle">TO DIET — الصفحة الرئيسية</h1>
+          <div class="small">نظام إدارة الاشتراكات (IndexedDB) — V6</div>
+        </div>
+
+        <div class="row" style="width:100%;justify-content:flex-start">
+          <input class="input search" id="q" placeholder="ابحث بالاسم أو رقم الاشتراك أو الجوال..." />
+          <!-- أزرار تظهر للكمبيوتر -->
+          <button class="btn primary" id="btnAddOpen">➕ إضافة مشترك</button>
+          <button class="btn ghost" id="btnCalcOpen">🧮 الحاسبة</button>
+          <button class="btn ghost" id="btnDailyPayments">⬇️ تقرير الدفع اليومي</button>
+          <button class="btn ghost" id="btnDailyOps">⬇️ سجل العمليات اليومي</button>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="card">
+          <div class="kpi-title">إجمالي المشتركين</div>
+          <div class="kpi-val" id="kTotal">0</div>
+        </div>
+        <div class="card">
+          <div class="kpi-title">نشط</div>
+          <div class="kpi-val" id="kActive">0</div>
+        </div>
+        <div class="card">
+          <div class="kpi-title">منتهي (مؤرشف)</div>
+          <div class="kpi-val" id="kArchived">0</div>
+        </div>
+        <div class="card">
+          <div class="kpi-title">عمليات اليوم</div>
+          <div class="kpi-val" id="kOpsToday">0</div>
+        </div>
+      </div>
+
+      <div id="pageArea">
+        <!-- Dashboard -->
+        <section id="dashboard" class="card" style="margin-top:12px">
+          <div class="section-title">
+            <h3 style="margin:0">آخر العمليات اليوم</h3>
+            <span class="small" id="todayStr"></span>
+          </div>
+          <div class="divider"></div>
+          <div id="recentOps" class="small">لا توجد عمليات بعد.</div>
+        </section>
+
+        <!-- Subs list -->
+        <section id="subsList" class="card" style="display:none;margin-top:12px">
+          <div class="section-title">
+            <h3 style="margin:0">قائمة المشتركين</h3>
+            <div class="row">
+              <span class="small">عرض:</span>
+              <select id="filterStatus" class="input" style="width:auto">
+                <option value="active">النشطين</option>
+                <option value="archived">المنتهين</option>
+                <option value="all">الكل</option>
+              </select>
+            </div>
+          </div>
+
+          <table class="table" id="subsTable">
+            <thead>
+              <tr>
+                <th>رقم</th>
+                <th>اسم</th>
+                <th>جوال</th>
+                <th>الباقة</th>
+                <th>مدة</th>
+                <th>وجبات/يوم</th>
+                <th>متبقي وجبات</th>
+                <th>حالة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+
+          <div class="hint">الأرشفة تتم تلقائيًا عندما تنتهي الوجبات + كل الإضافات (إن وجدت).</div>
+        </section>
+
+        <!-- Add form -->
+        <section id="addForm" class="card" style="display:none;margin-top:12px">
+          <h3 style="margin:0">إضافة مشترك</h3>
+          <div class="divider"></div>
+
+          <div class="grid2">
+            <div class="card" style="box-shadow:none">
+              <div class="small">البيانات الأساسية</div>
+              <div class="divider"></div>
+
+              <label class="small">الاسم</label>
+              <input id="f_name" class="input" placeholder="مثال: أحمد" />
+
+              <div style="height:8px"></div>
+
+              <label class="small">الجوال</label>
+              <input id="f_phone" class="input" placeholder="05xxxxxxxx" />
+
+              <div style="height:8px"></div>
+
+              <label class="small">الباقة (جم)</label>
+              <select id="f_pack" class="input">
+                <option>100</option>
+                <option>150</option>
+                <option>200</option>
+              </select>
+
+              <div style="height:8px"></div>
+
+              <label class="small">مدة الاشتراك</label>
+              <select id="f_days" class="input">
+                <option value="26">26 يوم</option>
+                <option value="30">30 يوم</option>
+              </select>
+
+              <div style="height:8px"></div>
+
+              <label class="small">عدد الوجبات/يوم</label>
+              <select id="f_mealsPerDay" class="input">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+            </div>
+
+            <div class="card" style="box-shadow:none">
+              <div class="small">الإضافات</div>
+              <div class="divider"></div>
+
+              <label class="small">سلطة</label>
+              <select id="f_salad" class="input">
+                <option value="0">لا</option>
+                <option value="26">26</option>
+                <option value="30">30</option>
+              </select>
+
+              <div style="height:8px"></div>
+
+              <label class="small">سناك</label>
+              <select id="f_snack" class="input">
+                <option value="0">لا</option>
+                <option value="26">26</option>
+                <option value="30">30</option>
+              </select>
+
+              <div style="height:8px"></div>
+
+              <label class="small">فطور</label>
+              <select id="f_breakfast" class="input">
+                <option value="0">لا</option>
+                <option value="26">26</option>
+                <option value="30">30</option>
+              </select>
+
+              <div class="divider"></div>
+
+              <div class="small">الدفع</div>
+              <div style="height:8px"></div>
+
+              <label class="small">قيمة الباقة (ريال)</label>
+              <input id="f_price" class="input" type="number" placeholder="مثال: 400" />
+
+              <div style="height:8px"></div>
+
+              <label class="small">تم الدفع (ريال)</label>
+              <input id="f_paid" class="input" type="number" placeholder="مثال: 400" />
+
+              <div style="height:8px"></div>
+
+              <label class="small">طريقة الدفع</label>
+              <select id="f_payMethod" class="input">
+                <option value="cash">كاش</option>
+                <option value="card">شبكة</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="row">
+            <button class="btn primary" id="saveAdd">حفظ وإنشاء</button>
+            <button class="btn ghost" id="cancelAdd">إلغاء</button>
+          </div>
+
+          <div class="hint">إذا ظهرت رسالة “قاعدة البيانات لم تجهز”، انتظر ثانيتين وأعد المحاولة (غالبًا تكون الصفحة فتحت قبل جاهزية IndexedDB).</div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Sidebar للكمبيوتر -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">TD</div>
+        <div>
+          <div class="name"><span class="to">TO</span> <span class="diet">DIET</span></div>
+          <div class="sub">لوحة التحكم V6</div>
+        </div>
+      </div>
+
+      <div class="user-box">
+        <div class="row">
+          <div>
+            <div style="font-weight:900" id="loggedUser">غير مسجل</div>
+            <div class="small">وضع العرض المحلي (بدون سيرفر)</div>
+          </div>
+          <span class="badge" id="dbStatus">DB: ...</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-page="dashboard">🏠 الصفحة الرئيسية</button>
+        <button class="nav-btn" data-page="subsList">📋 قائمة المشتركين</button>
+        <button class="nav-btn" data-page="addForm">➕ إضافة مشترك</button>
+      </nav>
+
+      <div class="divider"></div>
+
+      <div class="row" style="flex-direction:column;align-items:stretch">
+        <button class="btn ghost" id="btnDailyPayments2">⬇️ تقرير الدفع اليومي</button>
+        <button class="btn ghost" id="btnDailyOps2">⬇️ سجل العمليات اليومي</button>
+      </div>
+
+      <div class="hint"></div>
+    </aside>
+  </div>
+
+  <!-- Calculator Modal -->
+  <div class="modal" id="calcModal">
+    <div class="panel" style="width:min(420px,100%)">
+      <div class="top">
+        <h3>🧮 آلة حاسبة</h3>
+        <button class="btn ghost" id="calcClose">إغلاق</button>
+      </div>
+      <div class="divider"></div>
+      <input id="calcInput" class="input" placeholder="0" />
+      <div class="divider"></div>
+      <div class="grid3" id="calcGrid"></div>
+      <div class="hint">اضغط الأزرار أو اكتب مباشرة في الحقل.</div>
+    </div>
+  </div>
+
+  <!-- Subscriber Modal -->
+  <div class="modal" id="subModal">
+    <div class="panel">
+      <div class="top">
+        <div>
+          <h3 id="subTitle">مشترك</h3>
+          <div class="small" id="subMeta"></div>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="subClose">إغلاق</button>
+          <button class="btn danger" id="subDelete">حذف (كلمة مرور)</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="grid2">
+        <div class="card" style="box-shadow:none">
+          <div class="section-title">
+            <div style="font-weight:900">الوجبات</div>
+            <span class="pill" id="pillMeals"></span>
+          </div>
+          <div class="hint">اضغط على المربع لتحديد أنه تم تسليمه. اللون الأخضر يظهر عند التحديد.</div>
+          <div class="meal-grid" id="mealGrid"></div>
+        </div>
+
+        <div class="card" style="box-shadow:none">
+          <div class="section-title">
+            <div style="font-weight:900">الإضافات</div>
+            <span class="pill" id="pillAddons"></span>
+          </div>
+
+          <div id="addonsWrap">
+            <div class="small" id="addonsHint">لا توجد إضافات.</div>
+
+            <div id="saladBlock" style="display:none;margin-top:10px">
+              <div class="section-title">
+                <div style="font-weight:900">سلطة</div>
+                <span class="small" id="saladRemain"></span>
+              </div>
+              <div class="mini-grid" id="saladGrid"></div>
+            </div>
+
+            <div id="snackBlock" style="display:none;margin-top:10px">
+              <div class="section-title">
+                <div style="font-weight:900">سناك</div>
+                <span class="small" id="snackRemain"></span>
+              </div>
+              <div class="mini-grid" id="snackGrid"></div>
+            </div>
+
+            <div id="breakfastBlock" style="display:none;margin-top:10px">
+              <div class="section-title">
+                <div style="font-weight:900">فطور</div>
+                <span class="small" id="breakfastRemain"></span>
+              </div>
+              <div class="mini-grid" id="breakfastGrid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="card" style="box-shadow:none">
+        <div class="section-title">
+          <div style="font-weight:900">الدفع (عرض فقط)</div>
+          <span class="small">بدون “مبلغ متبقي”</span>
+        </div>
+        <div class="divider"></div>
+        <div class="grid3">
+          <div>
+            <div class="small">قيمة الباقة</div>
+            <div style="font-weight:900" id="pPrice">—</div>
+          </div>
+          <div>
+            <div class="small">المدفوع</div>
+            <div style="font-weight:900" id="pPaid">—</div>
+          </div>
+          <div>
+            <div class="small">الطريقة</div>
+            <div style="font-weight:900" id="pMethod">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hint" id="autoArchiveHint" style="margin-top:10px">
+        يتم أرشفة المشترك تلقائيًا عندما تنتهي الوجبات + كل الإضافات.
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ===========================
+   Helpers (Date / CSV)
+=========================== */
+const pad2 = n => String(n).padStart(2,'0');
+const todayKey = () => {
+  const d=new Date();
+  return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+};
+const nowTime = () => {
+  const d=new Date();
+  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+};
+const escapeCSV = (v) => {
+  const s = String(v ?? '');
+  if (/[",\n]/.test(s)) return `"${s.replaceAll('"','""')}"`;
+  return s;
+};
+function downloadCSV(filename, rows){
+  // UTF-8 BOM to avoid "كلام مو مفهوم" في Excel
+  const bom = "\uFEFF";
+  const csv = rows.map(r => r.map(escapeCSV).join(",")).join("\n");
+  const blob = new Blob([bom + csv], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 0);
+}
+
+/* ===========================
+   IndexedDB
+=========================== */
+let db=null;
+let dbReady=false;
+
+function openDB(){
+  const req = indexedDB.open('ToDietV6', 1);
+  req.onupgradeneeded = (e) => {
+    const d = e.target.result;
+    if(!d.objectStoreNames.contains('subs')){
+      const s = d.createObjectStore('subs', {keyPath:'id', autoIncrement:true});
+      s.createIndex('num','num',{unique:true});
+      s.createIndex('archived','archived',{unique:false});
+      s.createIndex('createdAt','createdAt',{unique:false});
+    }
+    if(!d.objectStoreNames.contains('ops')){
+      const o = d.createObjectStore('ops', {keyPath:'id', autoIncrement:true});
+      o.createIndex('dateKey','dateKey',{unique:false});
+      o.createIndex('type','type',{unique:false});
+    }
+  };
+  req.onsuccess = (e) => {
+    db = e.target.result;
+    dbReady = true;
+    setStatus("DB: Ready");
+    refreshUI();
+  };
+  req.onerror = () => {
+    dbReady = false;
+    setStatus("DB: Error");
+    alert("خطأ في قاعدة البيانات. جرّب تحديث الصفحة.");
+  };
+}
+function setStatus(t){
+  const el = document.getElementById('dbStatus');
+  if(el) el.textContent = t;
+}
+
+function store(name, mode='readonly'){
+  return db.transaction([name], mode).objectStore(name);
+}
+function getAll(name){
+  return new Promise((resolve,reject)=>{
+    const out=[];
+    const cur = store(name).openCursor();
+    cur.onsuccess = (e)=>{
+      const c=e.target.result;
+      if(c){ out.push(c.value); c.continue(); }
+      else resolve(out);
+    };
+    cur.onerror = ()=>reject(cur.error);
+  });
+}
+function put(name, obj){
+  return new Promise((resolve,reject)=>{
+    const s = store(name,'readwrite');
+    const r = s.put(obj);
+    r.onsuccess = ()=>resolve(r.result);
+    r.onerror = ()=>reject(r.error);
+  });
+}
+function add(name, obj){
+  return new Promise((resolve,reject)=>{
+    const s = store(name,'readwrite');
+    const r = s.add(obj);
+    r.onsuccess = ()=>resolve(r.result);
+    r.onerror = ()=>reject(r.error);
+  });
+}
+function del(name, id){
+  return new Promise((resolve,reject)=>{
+    const s = store(name,'readwrite');
+    const r = s.delete(id);
+    r.onsuccess = ()=>resolve(true);
+    r.onerror = ()=>reject(r.error);
+  });
+}
+
+async function logOp(type, payload){
+  if(!dbReady) return;
+  const entry = {
+    dateKey: todayKey(),
+    time: nowTime(),
+    type,
+    ...payload
+  };
+  await add('ops', entry);
+}
+
+/* ===========================
+   UI Navigation
+=========================== */
+function showPage(id){
+  document.querySelectorAll('#pageArea > section').forEach(s=>s.style.display='none');
+  const el = document.getElementById(id);
+  if(el) el.style.display='block';
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll(`.nav-btn[data-page="${id}"]`).forEach(b=>b.classList.add('active'));
+  const title = (id==='dashboard') ? 'TO DIET — الصفحة الرئيسية' :
+                (id==='subsList') ? 'TO DIET — قائمة المشتركين' :
+                (id==='addForm') ? 'TO DIET — إضافة مشترك' :
+                'TO DIET';
+  document.getElementById('pageTitle').textContent = title;
+  if(id==='subsList') loadSubsTable();
+}
+document.querySelectorAll('.nav-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    showPage(btn.dataset.page);
+    closeDrawer();
+  });
+});
+
+function openDrawer(){ document.getElementById('drawer').style.display='block'; }
+function closeDrawer(){ document.getElementById('drawer').style.display='none'; }
+document.getElementById('openDrawer').onclick=openDrawer;
+document.getElementById('closeDrawer').onclick=closeDrawer;
+
+/* ===========================
+   Add Subscriber
+=========================== */
+function arr(n){ return new Array(n).fill(false); }
+function maxNum(subs){
+  let m=0;
+  for(const s of subs) m = Math.max(m, Number(s.num||0));
+  return m;
+}
+function payLabel(v){ return v==='cash' ? 'كاش' : 'شبكة'; }
+
+document.getElementById('btnAddOpen').onclick = ()=>showPage('addForm');
+document.getElementById('btnAddTop').onclick = ()=>showPage('addForm');
+document.getElementById('cancelAdd').onclick = ()=>showPage('dashboard');
+
+document.getElementById('saveAdd').addEventListener('click', async ()=>{
+  if(!dbReady){
+    alert('قاعدة البيانات لم تجهز بعد. انتظر ثانية وجرب.');
+    return;
+  }
+
+  const name = document.getElementById('f_name').value.trim();
+  if(!name) return alert('اكتب اسم المشترك');
+
+  const phone = document.getElementById('f_phone').value.trim();
+  const pack = document.getElementById('f_pack').value;
+  const days = parseInt(document.getElementById('f_days').value,10);
+  const mealsPerDay = parseInt(document.getElementById('f_mealsPerDay').value,10);
+
+  const saladDays = parseInt(document.getElementById('f_salad').value,10);
+  const snackDays = parseInt(document.getElementById('f_snack').value,10);
+  const breakfastDays = parseInt(document.getElementById('f_breakfast').value,10);
+
+  const price = Number(document.getElementById('f_price').value || 0);
+  const paid = Number(document.getElementById('f_paid').value || 0);
+  const payMethod = document.getElementById('f_payMethod').value;
+
+  const subs = await getAll('subs');
+  const num = maxNum(subs) + 1; // يمنع التكرار حتى لو حذفت مشترك
+
+  const totalMeals = days * mealsPerDay;
+  const obj = {
+    num,
+    name,
+    phone,
+    pack,
+    days,
+    mealsPerDay,
+    createdAt: Date.now(),
+    archived: false,
+
+    // tracking
+    mealStatus: arr(totalMeals),
+    saladDays,
+    snackDays,
+    breakfastDays,
+    saladStatus: saladDays ? arr(saladDays) : [],
+    snackStatus: snackDays ? arr(snackDays) : [],
+    breakfastStatus: breakfastDays ? arr(breakfastDays) : [],
+
+    // payment (عرض فقط)
+    price,
+    paid,
+    payMethod,
+  };
+
+  await add('subs', obj);
+
+  // سجل عملية + دفع
+  await logOp('ADD_SUB', { subNum: num, subName: name, phone, pack, days, mealsPerDay });
+  await logOp('PAYMENT', { subNum: num, subName: name, method: payLabel(payMethod), price, paid });
+
+  // تنظيف فورم
+  document.getElementById('f_name').value='';
+  document.getElementById('f_phone').value='';
+  document.getElementById('f_price').value='';
+  document.getElementById('f_paid').value='';
+  document.getElementById('f_salad').value='0';
+  document.getElementById('f_snack').value='0';
+  document.getElementById('f_breakfast').value='0';
+
+  refreshUI();
+  showPage('subsList');
+});
+
+/* ===========================
+   Subscribers Table + Search
+=========================== */
+let cacheSubs=[];
+let currentSub=null;
+
+function countsForSub(s){
+  const mealsDone = s.mealStatus.filter(Boolean).length;
+  const mealsRemain = s.mealStatus.length - mealsDone;
+
+  const saladRemain = (s.saladStatus||[]).length - (s.saladStatus||[]).filter(Boolean).length;
+  const snackRemain = (s.snackStatus||[]).length - (s.snackStatus||[]).filter(Boolean).length;
+  const breakfastRemain = (s.breakfastStatus||[]).length - (s.breakfastStatus||[]).filter(Boolean).length;
+
+  const addonsTotal = (s.saladStatus||[]).length + (s.snackStatus||[]).length + (s.breakfastStatus||[]).length;
+  const addonsDone  = (s.saladStatus||[]).filter(Boolean).length + (s.snackStatus||[]).filter(Boolean).length + (s.breakfastStatus||[]).filter(Boolean).length;
+  const addonsRemain = addonsTotal - addonsDone;
+
+  return { mealsDone, mealsRemain, addonsRemain, saladRemain, snackRemain, breakfastRemain, addonsTotal };
+}
+
+function applyFilter(list){
+  const st = document.getElementById('filterStatus').value;
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  let out = list;
+
+  if(st==='active') out = out.filter(s=>!s.archived);
+  if(st==='archived') out = out.filter(s=>s.archived);
+
+  if(q){
+    out = out.filter(s =>
+      String(s.num).includes(q) ||
+      (s.name||'').toLowerCase().includes(q) ||
+      (s.phone||'').toLowerCase().includes(q)
+    );
+  }
+  return out;
+}
+
+async function loadSubsTable(){
+  const tbody = document.querySelector('#subsTable tbody');
+  tbody.innerHTML = '';
+
+  const list = applyFilter(cacheSubs).sort((a,b)=>(a.num||0)-(b.num||0));
+
+  for(const s of list){
+    const c = countsForSub(s);
+    const tr = document.createElement('tr');
+
+    const statusPill = s.archived
+      ? `<span class="pill bad">منتهي</span>`
+      : `<span class="pill ok">نشط</span>`;
+
+    tr.innerHTML = `
+      <td>${s.num}</td>
+      <td>${s.name}</td>
+      <td>${s.phone||''}</td>
+      <td>${s.pack}</td>
+      <td>${s.days}</td>
+      <td>${s.mealsPerDay}</td>
+      <td>${c.mealsRemain}</td>
+      <td>${statusPill}</td>
+      <td>
+        <button class="btn ghost" data-open="${s.id}">فتح</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  tbody.querySelectorAll('button[data-open]').forEach(b=>{
+    b.onclick = ()=>openSubscriber(Number(b.dataset.open));
+  });
+}
+
+document.getElementById('filterStatus').addEventListener('change', loadSubsTable);
+document.getElementById('q').addEventListener('input', loadSubsTable);
+
+/* ===========================
+   Subscriber Modal + Ticking
+=========================== */
+function openModal(id){ document.getElementById(id).style.display='flex'; }
+function closeModal(id){ document.getElementById(id).style.display='none'; }
+
+document.getElementById('subClose').onclick = ()=>closeModal('subModal');
+
+document.getElementById('subDelete').onclick = async ()=>{
+  if(!currentSub) return;
+  const pw = prompt('ادخل كلمة المرور للحذف');
+  if(pw !== 'wW45678910') return alert('كلمة المرور خاطئة');
+  await del('subs', currentSub.id);
+  await logOp('DELETE_SUB', { subNum: currentSub.num, subName: currentSub.name });
+  closeModal('subModal');
+  refreshUI();
+};
+
+async function openSubscriber(id){
+  const s = cacheSubs.find(x=>x.id===id);
+  if(!s) return alert('مشترك غير موجود');
+  currentSub = JSON.parse(JSON.stringify(s)); // copy (آمن للتعديل داخل المودال)
+  renderSubscriber(currentSub);
+  openModal('subModal');
+}
+
+function setPill(el, done, total){
+  if(total===0){
+    el.className = 'pill';
+    el.textContent = 'لا يوجد';
+    return;
+  }
+  const remain = total - done;
+  if(remain<=0){
+    el.className = 'pill ok';
+    el.textContent = `مكتمل (${total}/${total})`;
+  } else {
+    el.className = 'pill';
+    el.textContent = `متبقي ${remain}`;
+  }
+}
+
+function allDone(s){
+  const mealsOK = s.mealStatus.every(Boolean);
+  const saladOK = (s.saladStatus||[]).every(Boolean);
+  const snackOK = (s.snackStatus||[]).every(Boolean);
+  const breakfastOK = (s.breakfastStatus||[]).every(Boolean);
+  return mealsOK && saladOK && snackOK && breakfastOK;
+}
+
+async function persistSub(s){
+  await put('subs', s);
+  await logOp('TICK', { subNum: s.num, subName: s.name });
+  // أرشفة تلقائية
+  if(!s.archived && allDone(s)){
+    s.archived = true;
+    await put('subs', s);
+    await logOp('ARCHIVE', { subNum: s.num, subName: s.name });
+    document.getElementById('autoArchiveHint').textContent = 'تمت أرشفة المشترك تلقائيًا لأنه انتهى (الوجبات + الإضافات).';
+  } else {
+    document.getElementById('autoArchiveHint').textContent = 'يتم أرشفة المشترك تلقائيًا عندما تنتهي الوجبات + كل الإضافات.';
+  }
+  // تحديث الكاش
+  const idx = cacheSubs.findIndex(x=>x.id===s.id);
+  if(idx>=0) cacheSubs[idx] = s;
+  refreshUI(false);
+}
+
+function renderGrid(container, arrStatus, onToggle){
+  container.innerHTML='';
+  arrStatus.forEach((v,i)=>{
+    const b = document.createElement('div');
+    b.className = 'box' + (v ? ' done' : '');
+    b.textContent = i+1;
+    b.onclick = ()=>onToggle(i, b);
+    container.appendChild(b);
+  });
+}
+
+function renderSubscriber(s){
+  document.getElementById('subTitle').textContent = `مشترك #${s.num} — ${s.name}`;
+  document.getElementById('subMeta').textContent =
+    `باقة ${s.pack}جم — مدة ${s.days} يوم — ${s.mealsPerDay} وجبات/يوم — ${s.archived ? 'منتهي' : 'نشط'}`;
+
+  // Payment view
+  document.getElementById('pPrice').textContent = (s.price||0) + ' ريال';
+  document.getElementById('pPaid').textContent = (s.paid||0) + ' ريال';
+  document.getElementById('pMethod').textContent = payLabel(s.payMethod);
+
+  // Meals
+  const mealDone = s.mealStatus.filter(Boolean).length;
+  setPill(document.getElementById('pillMeals'), mealDone, s.mealStatus.length);
+  renderGrid(document.getElementById('mealGrid'), s.mealStatus, async (i, el)=>{
+    s.mealStatus[i] = !s.mealStatus[i];
+    el.classList.toggle('done');
+    await persistSub(s);
+    const d = s.mealStatus.filter(Boolean).length;
+    setPill(document.getElementById('pillMeals'), d, s.mealStatus.length);
+  });
+
+  // Addons
+  const addonsTotal = (s.saladStatus||[]).length + (s.snackStatus||[]).length + (s.breakfastStatus||[]).length;
+  const addonsDone = (s.saladStatus||[]).filter(Boolean).length + (s.snackStatus||[]).filter(Boolean).length + (s.breakfastStatus||[]).filter(Boolean).length;
+  setPill(document.getElementById('pillAddons'), addonsDone, addonsTotal);
+
+  const anyAddons = addonsTotal>0;
+  document.getElementById('addonsHint').style.display = anyAddons ? 'none' : 'block';
+
+  // Salad
+  const saladBlock = document.getElementById('saladBlock');
+  if((s.saladStatus||[]).length){
+    saladBlock.style.display='block';
+    const remain = s.saladStatus.length - s.saladStatus.filter(Boolean).length;
+    document.getElementById('saladRemain').textContent = `متبقي: ${remain}/${s.saladStatus.length}`;
+    renderGrid(document.getElementById('saladGrid'), s.saladStatus, async (i, el)=>{
+      s.saladStatus[i]=!s.saladStatus[i];
+      el.classList.toggle('done');
+      await persistSub(s);
+      const r = s.saladStatus.length - s.saladStatus.filter(Boolean).length;
+      document.getElementById('saladRemain').textContent = `متبقي: ${r}/${s.saladStatus.length}`;
+      const done2 = (s.saladStatus||[]).filter(Boolean).length + (s.snackStatus||[]).filter(Boolean).length + (s.breakfastStatus||[]).filter(Boolean).length;
+      setPill(document.getElementById('pillAddons'), done2, addonsTotal);
+    });
+  } else saladBlock.style.display='none';
+
+  // Snack
+  const snackBlock = document.getElementById('snackBlock');
+  if((s.snackStatus||[]).length){
+    snackBlock.style.display='block';
+    const remain = s.snackStatus.length - s.snackStatus.filter(Boolean).length;
+    document.getElementById('snackRemain').textContent = `متبقي: ${remain}/${s.snackStatus.length}`;
+    renderGrid(document.getElementById('snackGrid'), s.snackStatus, async (i, el)=>{
+      s.snackStatus[i]=!s.snackStatus[i];
+      el.classList.toggle('done');
+      await persistSub(s);
+      const r = s.snackStatus.length - s.snackStatus.filter(Boolean).length;
+      document.getElementById('snackRemain').textContent = `متبقي: ${r}/${s.snackStatus.length}`;
+      const done2 = (s.saladStatus||[]).filter(Boolean).length + (s.snackStatus||[]).filter(Boolean).length + (s.breakfastStatus||[]).filter(Boolean).length;
+      setPill(document.getElementById('pillAddons'), done2, addonsTotal);
+    });
+  } else snackBlock.style.display='none';
+
+  // Breakfast
+  const breakfastBlock = document.getElementById('breakfastBlock');
+  if((s.breakfastStatus||[]).length){
+    breakfastBlock.style.display='block';
+    const remain = s.breakfastStatus.length - s.breakfastStatus.filter(Boolean).length;
+    document.getElementById('breakfastRemain').textContent = `متبقي: ${remain}/${s.breakfastStatus.length}`;
+    renderGrid(document.getElementById('breakfastGrid'), s.breakfastStatus, async (i, el)=>{
+      s.breakfastStatus[i]=!s.breakfastStatus[i];
+      el.classList.toggle('done');
+      await persistSub(s);
+      const r = s.breakfastStatus.length - s.breakfastStatus.filter(Boolean).length;
+      document.getElementById('breakfastRemain').textContent = `متبقي: ${r}/${s.breakfastStatus.length}`;
+      const done2 = (s.saladStatus||[]).filter(Boolean).length + (s.snackStatus||[]).filter(Boolean).length + (s.breakfastStatus||[]).filter(Boolean).length;
+      setPill(document.getElementById('pillAddons'), done2, addonsTotal);
+    });
+  } else breakfastBlock.style.display='none';
+}
+
+/* ===========================
+   Calculator
+=========================== */
+function openCalc(){ openModal('calcModal'); }
+function closeCalc(){ closeModal('calcModal'); }
+document.getElementById('btnCalcOpen').onclick=openCalc;
+document.getElementById('btnCalcTop').onclick=openCalc;
+document.getElementById('calcClose').onclick=closeCalc;
+
+(function buildCalc(){
+  const keys = ['7','8','9','/','4','5','6','*','1','2','3','-','0','.','=','+','C','⌫'];
+  const g = document.getElementById('calcGrid');
+  const inp = document.getElementById('calcInput');
+  keys.forEach(k=>{
+    const b=document.createElement('button');
+    b.className='btn ghost';
+    b.textContent=k;
+    b.style.padding='12px';
+    b.onclick=()=>{
+      if(k==='C'){ inp.value=''; return; }
+      if(k==='⌫'){ inp.value=inp.value.slice(0,-1); return; }
+      if(k==='='){
+        try{ inp.value = String(Function('return ('+inp.value+')')()); }catch(e){ alert('معادلة غير صحيحة'); }
+        return;
+      }
+      inp.value += k;
+    };
+    g.appendChild(b);
+  });
+})();
+
+/* ===========================
+   Daily Exports (Payments / Ops)
+=========================== */
+async function exportDailyPayments(){
+  const ops = await getAll('ops');
+  const dKey = todayKey();
+  const rows = [
+    ['التاريخ','الوقت','نوع','رقم المشترك','اسم المشترك','الطريقة','قيمة الباقة','المدفوع']
+  ];
+  ops.filter(o=>o.dateKey===dKey && o.type==='PAYMENT').forEach(o=>{
+    rows.push([o.dateKey, o.time, 'PAYMENT', o.subNum, o.subName, o.method, o.price, o.paid]);
+  });
+  downloadCSV(`TO_DIET_DAILY_PAYMENTS_${dKey}.csv`, rows);
+}
+
+async function exportDailyOps(){
+  const ops = await getAll('ops');
+  const dKey = todayKey();
+  const rows = [
+    ['التاريخ','الوقت','العملية','رقم المشترك','اسم المشترك','تفاصيل']
+  ];
+  ops.filter(o=>o.dateKey===dKey).forEach(o=>{
+    const details = [
+      o.phone?('جوال: '+o.phone):'',
+      o.pack?('باقة: '+o.pack):'',
+      o.days?('مدة: '+o.days):'',
+      o.mealsPerDay?('وجبات/يوم: '+o.mealsPerDay):'',
+      o.method?('طريقة: '+o.method):'',
+      (o.price!=null)?('السعر: '+o.price):'',
+      (o.paid!=null)?('المدفوع: '+o.paid):'',
+    ].filter(Boolean).join(' | ');
+    rows.push([o.dateKey, o.time, o.type, o.subNum||'', o.subName||'', details]);
+  });
+  downloadCSV(`TO_DIET_DAILY_OPS_${dKey}.csv`, rows);
+}
+
+document.getElementById('btnDailyPayments').onclick=exportDailyPayments;
+document.getElementById('btnDailyOps').onclick=exportDailyOps;
+document.getElementById('btnDailyPayments2').onclick=exportDailyPayments;
+document.getElementById('btnDailyOps2').onclick=exportDailyOps;
+document.getElementById('btnDailyPaymentsTop').onclick=()=>{ exportDailyPayments(); closeDrawer(); };
+document.getElementById('btnDailyOpsTop').onclick=()=>{ exportDailyOps(); closeDrawer(); };
+
+/* ===========================
+   Refresh UI
+=========================== */
+async function refreshUI(reloadTable=true){
+  if(!dbReady) return;
+
+  cacheSubs = await getAll('subs');
+  const ops = await getAll('ops');
+
+  const total = cacheSubs.length;
+  const active = cacheSubs.filter(s=>!s.archived).length;
+  const archived = cacheSubs.filter(s=>s.archived).length;
+  const opsToday = ops.filter(o=>o.dateKey===todayKey()).length;
+
+  document.getElementById('kTotal').textContent = total;
+  document.getElementById('kActive').textContent = active;
+  document.getElementById('kArchived').textContent = archived;
+  document.getElementById('kOpsToday').textContent = opsToday;
+  document.getElementById('todayStr').textContent = 'اليوم: ' + todayKey();
+
+  // Recent ops
+  const recent = ops
+    .filter(o=>o.dateKey===todayKey())
+    .slice(-8)
+    .reverse();
+
+  const recentEl = document.getElementById('recentOps');
+  if(!recent.length){
+    recentEl.textContent = 'لا توجد عمليات بعد.';
+  } else {
+    recentEl.innerHTML = recent.map(o=>{
+      let label = o.type;
+      if(o.type==='ADD_SUB') label='إضافة مشترك';
+      if(o.type==='PAYMENT') label='دفع';
+      if(o.type==='TICK') label='تحديث/تشييك';
+      if(o.type==='ARCHIVE') label='أرشفة';
+      if(o.type==='DELETE_SUB') label='حذف';
+
+      const extra = o.type==='PAYMENT'
+        ? ` — ${o.method} — ${o.paid} ريال`
+        : '';
+
+      return `• ${o.time} — ${label} — #${o.subNum||''} ${o.subName||''}${extra}`;
+    }).join('<br>');
+  }
+
+  if(reloadTable) loadSubsTable();
+}
+
+window.addEventListener('load', ()=>{
+  setStatus('DB: Loading...');
+  openDB();
+  showPage('dashboard');
+});
+</script>
+</body>
+</html>
